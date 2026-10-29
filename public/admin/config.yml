@@ -1,0 +1,346 @@
+# Sveltia CMS configuration for the admin editor at /admin/.
+#
+# Every collection below mirrors a content collection in
+# src/content.config.ts: same folder, same field names, same choices.
+# tests/unit/admin-config.test.ts checks that the two stay in step, so a
+# field added to a schema without a matching entry here (or the reverse)
+# fails the test suite rather than producing files the build rejects.
+#
+# Sign-in uses a GitHub personal access token scoped to this repository
+# (see CONTENT-GUIDE.md, "The admin editor"). No OAuth service is
+# involved, so nothing here depends on the site's hosting account.
+
+backend:
+  name: github
+  repo: raidenlunari/Isentropic-Website
+  branch: main
+  auth_methods: [token]
+
+site_url: https://isentropic.tech
+display_url: https://isentropic.tech
+logo:
+  src: /favicon.svg
+
+# Images inserted into post bodies land here. Board photos and research
+# figures have their own folders, set on those collections below.
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+# The preview pane renders generic HTML, not the site's own styles, so it
+# would only mislead. The editor view alone is clearer.
+editor:
+  preview: false
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    icon: article
+    description: >-
+      Updates. Every published post appears on the homepage; the "Also show
+      on" field adds it to the Community, Research, or Products page.
+    folder: src/content/blog
+    create: true
+    extension: md
+    format: frontmatter
+    # File names follow the existing YYYY-MM-DD-words.md convention; the
+    # date part is the day the entry is created.
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    # Hides _TEMPLATE.md, whose placeholder title starts "Replace with".
+    filter: { field: title, pattern: "^(?!Replace with )" }
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    fields:
+      - name: title
+        label: Title
+        widget: string
+        hint: Shown on index cards and at the top of the article.
+      - name: date
+        label: Date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        default: "{{now}}"
+      - name: summary
+        label: Summary
+        widget: text
+        hint: One or two sentences shown beneath the title on index cards.
+      - name: tier
+        label: Card style
+        widget: select
+        default: standard
+        options:
+          - { label: "Major: product releases and full camp updates", value: major }
+          - { label: "Progress update", value: progress }
+          - { label: "Standard: everything else", value: standard }
+      - name: topics
+        label: Also show on
+        widget: select
+        multiple: true
+        required: false
+        default: []
+        options:
+          - { label: Community page, value: community }
+          - { label: Research page, value: research }
+          - { label: Products page, value: product }
+        hint: >-
+          The post always appears on the homepage. Tick every other page it
+          belongs on; one post can appear on several.
+      - name: draft
+        label: Draft
+        widget: boolean
+        default: true
+        hint: >-
+          On: the post is hidden from the site entirely. Turn it off when the
+          post is ready to publish.
+      - name: body
+        label: Body
+        widget: markdown
+        hint: >-
+          Start sections at "Heading 2". Images and tables are fine here. To
+          give a table a title, write a paragraph starting "Table 1." directly
+          above it.
+
+  - name: events
+    label: Events
+    label_singular: Event
+    icon: event
+    description: Rows on the Community page's timeline.
+    folder: src/content/events
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    filter: { field: title, pattern: "^(?!Replace with )" }
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    fields:
+      - name: title
+        label: Event name
+        widget: string
+      - name: date
+        label: Date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        hint: When it took place, or will take place.
+      - name: location
+        label: Location
+        widget: string
+        hint: "For example: Dublin High School, Dublin, CA"
+      - name: summary
+        label: Summary
+        widget: text
+        hint: One or two sentences shown in the collapsed row.
+      - name: body
+        label: Details
+        widget: markdown
+        # The row's own title is not a heading, so a heading in the body
+        # would have nothing to nest under; the toolbar leaves them out.
+        buttons: [bold, italic, link, bulleted-list, numbered-list]
+        editor_components: []
+        hint: >-
+          Shown when a visitor opens the row: attendance, partners, outcomes.
+          Do not use headings here; use a bold label on its own line with a
+          list beneath it instead.
+
+  - name: research
+    label: Research entries
+    label_singular: Research entry
+    icon: science
+    description: Papers and write-ups on the Research page.
+    folder: src/content/research
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    filter: { field: title, pattern: "^(?!Replace with )" }
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    media_folder: /public/images/research
+    public_folder: /images/research
+    fields:
+      - name: title
+        label: Title
+        widget: string
+      - name: date
+        label: Date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        hint: Publication or completion date.
+      - name: authors
+        label: Authors
+        widget: list
+        min: 1
+        hint: One name per item, with an affiliation in parentheses if wanted.
+      - name: abstract
+        label: Abstract
+        widget: text
+        hint: One paragraph, shown in the collapsed row.
+      - name: synopsis
+        label: Synopsis
+        widget: text
+        hint: >-
+          A shorter, plain-language version of the abstract. Shown first
+          when a visitor opens the entry.
+      - name: manuscriptAvailable
+        label: Manuscript available on request
+        widget: boolean
+        default: true
+        hint: On shows a "Request the manuscript" form under the entry.
+      - name: body
+        label: Methods, results, and references
+        widget: markdown
+        hint: >-
+          Start sections at "Heading 2". Tables scroll on small screens; a
+          paragraph starting "Table 1." directly above a table becomes its
+          caption. Images uploaded here go to /images/research/.
+
+  - name: products
+    label: Products
+    label_singular: Product
+    icon: inventory_2
+    description: Hardware and software entries on the Products page.
+    folder: src/content/products
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    filter: { field: title, pattern: "^(?!Replace with )" }
+    summary: "{{title}}"
+    sortable_fields: [title]
+    fields:
+      - name: title
+        label: Product name
+        widget: string
+      - name: kind
+        label: Kind
+        widget: select
+        default: hardware
+        options:
+          - { label: Hardware, value: hardware }
+          - { label: Software, value: software }
+        hint: Hardware is listed before software on the page.
+      - name: status
+        label: Status
+        widget: string
+        hint: "A short label, for example: In development, Released, Retired"
+      - name: summary
+        label: Summary
+        widget: text
+        hint: One or two sentences shown on the index card.
+      - name: links
+        label: Related links
+        widget: list
+        required: false
+        default: []
+        collapsed: auto
+        summary: "{{fields.label}}"
+        fields:
+          - { name: label, label: Link text, widget: string }
+          - { name: url, label: URL, widget: string, type: url }
+      - name: body
+        label: Specifications and details
+        widget: markdown
+        hint: Start sections at "Heading 2".
+
+  - name: roles
+    label: Volunteer roles
+    label_singular: Volunteer role
+    icon: volunteer_activism
+    description: Open roles listed on the Contribute page.
+    folder: src/content/roles
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    filter: { field: title, pattern: "^(?!Replace with )" }
+    summary: "{{title}}"
+    sortable_fields: [order, title]
+    fields:
+      - name: title
+        label: Role title
+        widget: string
+      - name: category
+        label: Category
+        widget: string
+        hint: "Roles are grouped by this. For example: Engineering, Education, Outreach"
+      - name: location
+        label: Location
+        widget: string
+        hint: "For example: Remote, or Dublin, CA"
+      - name: commitment
+        label: Time commitment
+        widget: string
+        hint: "For example: 5 hours/week during build season"
+      - name: open
+        label: Open to applicants
+        widget: boolean
+        default: true
+        hint: Off retires the role without deleting it.
+      - name: order
+        label: Order
+        widget: number
+        value_type: int
+        default: 0
+        hint: >-
+          Lower numbers appear first, sorted across every role on the site.
+          Give each category its own block (0 to 9, 10 to 19, and so on) so a
+          role cannot move another category's section. See CONTENT-GUIDE.md.
+      - name: body
+        label: Responsibilities and qualifications
+        widget: markdown
+
+  - name: board
+    label: Board members
+    label_singular: Board member
+    icon: groups
+    description: Cards on the homepage.
+    folder: src/content/board
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    identifier_field: name
+    filter: { field: name, pattern: "^(?!Replace with )" }
+    summary: "{{name}}"
+    sortable_fields: [order, name]
+    media_folder: /public/images/board
+    public_folder: /images/board
+    fields:
+      - name: name
+        label: Full name
+        widget: string
+      - name: role
+        label: Title
+        widget: string
+        hint: "For example: Cofounder and CEO"
+      - name: photo
+        label: Headshot
+        widget: image
+        choose_url: false
+        hint: Any size or shape; it is cropped to a square on the page.
+      - name: alt
+        label: Photo description
+        widget: string
+        hint: >-
+          Read aloud by screen readers. Describe the person, not the file:
+          "Headshot of Jane Doe smiling outdoors."
+      - name: order
+        label: Order
+        widget: number
+        value_type: int
+        default: 0
+        hint: Lower numbers appear first. Use a number no other member has.
+      - name: body
+        label: Bio
+        widget: markdown
+        buttons: [bold, italic, link]
+        editor_components: []
+        hint: One paragraph.

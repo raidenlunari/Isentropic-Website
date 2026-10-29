@@ -2,3 +2,11 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+# The admin editor is a tool for board members, not a page for visitors.
+# Astro's sitemap already leaves it out and its own HTML carries a robots
+# meta tag; this header says the same thing at the HTTP level.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

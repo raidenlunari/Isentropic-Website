@@ -10,6 +10,74 @@ If you get partway through a procedure and something does not match what
 you see on screen, stop and ask a developer before saving. It is much
 easier to fix a change before it is saved than after.
 
+## The admin editor
+
+The quickest way to add or change content is the admin editor at
+`https://isentropic.tech/admin/`. It is a form-based editor: you pick a
+kind of entry (blog post, event, research entry, product, volunteer role,
+or board member), fill in its fields, write the text, and save. Saving
+commits the change to GitHub for you, and the live site rebuilds within
+a few minutes, exactly as if you had edited the file on GitHub by hand.
+Everything the rest of this guide says about fields, drafts, and writing
+still applies; the editor just puts a form in front of it.
+
+The editor page is not linked from the site and is not meant for
+visitors. It is not secret, though: what protects the site is that
+nothing can be saved without a GitHub token belonging to someone with
+write access to the repository.
+
+### Getting a token (once)
+
+The editor signs you in with a **personal access token**, a long code
+that stands in for your GitHub password for this one purpose. Make one
+like this:
+
+1. Sign in to GitHub and open **Settings → Developer settings →
+   Personal access tokens → Fine-grained tokens**, then click
+   **Generate new token**.
+2. Give it a name you will recognize later, such as "Isentropic website
+   editor", and an expiry. A year is the longest GitHub allows; put a
+   reminder in your calendar, because the editor simply stops working
+   when the token expires and a new one is a two-minute job.
+3. Under **Repository access**, choose **Only select repositories** and
+   pick the website repository.
+4. Under **Permissions → Repository permissions**, set **Contents** to
+   **Read and write**. (GitHub adds **Metadata: Read** by itself.)
+   Nothing else is needed.
+5. Click **Generate token** and copy it. GitHub shows it only once.
+
+Treat the token like a password: it lets anyone who has it change the
+website. If you think it has leaked, delete it on the same GitHub page
+and make a new one.
+
+### Signing in and saving
+
+1. Open `https://isentropic.tech/admin/` and click **Sign In Using
+   Access Token**, then paste your token. Your browser remembers it, so
+   you only do this once per browser.
+2. Choose a kind of entry in the left-hand list and click **Create** to
+   start a new one, or click an existing entry to change it.
+3. Fill in the fields. Each one has a note beneath it saying what it is
+   for; they are the same fields the tasks below describe.
+4. Click **Save**. The change is committed to GitHub straight away.
+
+For a blog post, leave **Draft** switched on while you are still writing
+(the post stays hidden from the site) and switch it off when the post is
+ready. Only blog posts have a draft switch; every other kind of entry
+goes live on the next rebuild as soon as it is saved, so check it before
+saving.
+
+Images: for a board member's headshot, use the **Headshot** field, which
+uploads the file to the right folder for you. Inside a post's text, the
+toolbar's image button uploads to `public/images/uploads/`. Give every
+image a description in the box provided; it is what screen readers read
+aloud.
+
+If the editor shows an error instead of the sign-in button, or a save
+fails, the fallback is always available: every procedure below works
+directly on GitHub, and a developer can see what went wrong in the
+browser's console.
+
 ## How the site is organized
 
 The website is built from plain text files kept in a **repository** — an

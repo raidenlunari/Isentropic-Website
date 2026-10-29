@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      The content editor for board members. It is not linked from the site,
+      is excluded from the sitemap (Astro's sitemap lists only pages it
+      renders, and this file is served as-is from public/), and asks search
+      engines to leave it alone. None of that is what protects it: every
+      change goes through GitHub and needs the editor's own repository
+      token, so the page is inert to anyone without one.
+
+      The editor is Sveltia CMS, served from this site's own origin. The
+      script below is copied out of node_modules by
+      scripts/sync-admin-vendor.mjs before each build; see README.md,
+      "Admin editor".
+    -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Isentropic Robotics admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+    <script src="/admin/vendor/sveltia-cms.js"></script>
+  </head>
+  <body></body>
+</html>

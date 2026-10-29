@@ -124,6 +124,60 @@ read this before changing them:
 If you change any of these to something that looks simpler, first check
 whether it can still catch the specific bug it was written to catch.
 
+## Admin editor
+
+`/admin/` is a content editor for board members, built on
+[Sveltia CMS](https://github.com/sveltia/sveltia-cms), a Git-based CMS
+that reads and writes the Markdown files under `src/content/` through the
+GitHub API. There is no server side: the editor runs in the browser and
+commits straight to `main`, and the usual deploy then rebuilds the site.
+How to use it is in `CONTENT-GUIDE.md` ("The admin editor"); this section
+is about how it is wired up.
+
+- **Authentication is a GitHub personal access token, not OAuth.**
+  `public/admin/config.yml` sets `auth_methods: [token]`, so the editor
+  shows only the token sign-in and never contacts an OAuth service. That
+  is deliberate: OAuth would need either Netlify's identity service or a
+  separately deployed authenticator, and the site's hosting account is
+  not something the editor should depend on. Each editor creates their
+  own fine-grained token scoped to this one repository with Contents
+  read/write permission; GitHub's own access controls decide who can
+  publish. The token is kept in that person's browser only.
+- **The editor's code is served from this site, not a CDN.**
+  `@sveltia/cms` is a pinned dependency, and
+  `scripts/sync-admin-vendor.mjs` copies its `dist/` build into
+  `public/admin/vendor/` (gitignored) before every build and dev run,
+  via the `prebuild` and `predev` scripts. An admin page is the one place
+  a third-party script would be worth attacking, so the version that
+  ships is always the one reviewed in `package-lock.json`. Upgrading the
+  editor is `npm install @sveltia/cms@<version> --save-exact`. Three
+  things the editor still fetches from elsewhere, on its own: its UI
+  fonts from jsDelivr, a single read of unpkg to learn whether a newer
+  version exists (it shows a notice; nothing is downloaded), and
+  GitHub's public status feed, to warn editors during a GitHub incident.
+  All are passive reads, and the editor works with them blocked. The
+  e2e test allows exactly those three and fails on any other off-site
+  request. The vendored bundle is also excluded from the TypeScript
+  program in `tsconfig.json`; without that, `astro check` tries to parse
+  5 MB of minified JavaScript and runs out of memory.
+- **The configuration mirrors the content schemas.** Each collection in
+  `public/admin/config.yml` names the same folder and the same fields as
+  its schema in `src/content.config.ts`, and
+  `tests/unit/admin-config.test.ts` asserts that they match, that the
+  select fields offer the schema's own choices, and that each
+  collection's filter hides `_TEMPLATE.md` while showing every real
+  entry. Change the schema and the config together.
+- **It is not forward-facing.** Nothing links to it, its HTML carries a
+  `noindex` robots tag (and `netlify.toml` sends the matching header),
+  and it is absent from the sitemap because Astro's sitemap only lists
+  pages it renders, while `public/admin/index.html` is served as-is.
+  `tests/e2e/admin.spec.ts` checks all of that, and that the editor
+  actually boots from the self-hosted bundle with the committed
+  configuration.
+
+The page-level sweeps (single `h1`, axe, overflow) do not run against
+`/admin/`: it is a third-party application painting its own UI.
+
 ## Deployment (Netlify)
 
 - **Build command:** `npm run build`
@@ -172,6 +226,8 @@ src/
   content.config.ts  # Zod schemas for every collection above
   pages/         # Astro routes (/, /community, /parts, /research,
                   # /products, /contribute, /thanks, /blog/<slug>)
+scripts/
+  sync-admin-vendor.mjs  # Copies the editor build into public/admin/vendor
   components/    # Shared and per-feature Astro components
   layouts/       # Page shells (BaseLayout, ArticleLayout)
   lib/           # Framework-free helpers (sorting/filtering, dates,
@@ -179,6 +235,9 @@ src/
   styles/        # Global, unscoped CSS (tokens, prose)
 public/          # Static files served as-is (board headshots, research
                   # figures, favicon)
+  admin/         # The admin editor: index.html, config.yml, and the
+                  # gitignored vendor/ copy of Sveltia CMS (see "Admin
+                  # editor" above)
   __forms.html   # Netlify's form-detection stub — every form and every
                   # field name, kept in step with the real forms (see
                   # "Form submissions" above)
