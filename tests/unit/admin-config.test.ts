@@ -85,6 +85,9 @@ describe("admin editor configuration", () => {
       for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".md"))) {
         const raw = fs.readFileSync(path.join(dir, file), "utf8");
         const value = new RegExp(`^${collection.filter!.field}:\\s*"?([^"\\n]*)"?$`, "m").exec(raw)?.[1] ?? "";
+        // The pattern accepts an empty string, so an entry whose field the
+        // regex above failed to find would pass vacuously; require a hit.
+        expect(value, `${file}: no ${collection.filter!.field} found`).not.toBe("");
         expect(pattern.test(value), `${file}: ${collection.filter!.field}=${JSON.stringify(value)}`).toBe(
           !file.startsWith("_"),
         );
@@ -100,19 +103,24 @@ describe("admin editor configuration", () => {
       );
       expect(values.sort()).toEqual([...choices].sort());
     };
-    const enumOf = (name: string) =>
-      [...CONTENT_CONFIG.match(new RegExp(`${name} = \\[([^\\]]+)\\]`))?.[1].matchAll(/"(\w+)"/g) ?? []].map(
-        (m) => m[1],
-      );
-    // TIERS and TOPICS live in src/lib/taxonomy.ts; `kind` is inline.
+    // TIERS and TOPICS live in src/lib/taxonomy.ts; `kind` is an inline
+    // z.enum in content.config.ts. Each extraction is checked for substance
+    // before use, so a regex that stops matching fails here rather than
+    // letting the comparison go vacuous.
     const taxonomy = fs.readFileSync(path.join(ROOT, "src/lib/taxonomy.ts"), "utf8");
     const taxEnum = (name: string) =>
       [...(taxonomy.match(new RegExp(`${name} = \\[([^\\]]+)\\]`))?.[1].matchAll(/"(\w+)"/g) ?? [])].map(
         (m) => m[1],
       );
+    const kind = [...(CONTENT_CONFIG.match(/kind: z\.enum\(\[([^\]]+)\]\)/)?.[1].matchAll(/"(\w+)"/g) ?? [])].map(
+      (m) => m[1],
+    );
+    for (const choices of [taxEnum("TIERS"), taxEnum("TOPICS"), kind]) {
+      expect(choices.length).toBeGreaterThan(1);
+    }
     expectChoices("blog", "tier", taxEnum("TIERS"));
     expectChoices("blog", "topics", taxEnum("TOPICS"));
-    expectChoices("products", "kind", enumOf("kind: z.enum\\(") .length ? enumOf("kind: z.enum\\(") : ["hardware", "software"]);
+    expectChoices("products", "kind", kind);
   });
 
   it("writes images where the site serves them from", () => {

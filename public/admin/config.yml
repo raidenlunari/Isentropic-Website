@@ -26,6 +26,14 @@ logo:
 media_folder: public/images/uploads
 public_folder: /images/uploads
 
+# Uploaded files are renamed the way the content guide asks for by hand
+# (lowercase, hyphens, no accents), using the slug options below; by
+# default Sveltia would keep "Jane Doe.JPG" as is.
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+
 # The preview pane renders generic HTML, not the site's own styles, so it
 # would only mislead. The editor view alone is clearer.
 editor:
@@ -48,8 +56,9 @@ collections:
     create: true
     extension: md
     format: frontmatter
-    # File names follow the existing YYYY-MM-DD-words.md convention; the
-    # date part is the day the entry is created.
+    # File names follow the existing YYYY-MM-DD-words.md convention. Sveltia
+    # fills {{year}}/{{month}}/{{day}} from the entry's own `date` field, so
+    # a post is named after its Date (which defaults to today).
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     # Hides _TEMPLATE.md, whose placeholder title starts "Replace with".
     filter: { field: title, pattern: "^(?!Replace with )" }
@@ -66,6 +75,7 @@ collections:
         type: date
         format: YYYY-MM-DD
         default: "{{now}}"
+        hint: Publication date. Also sets the date in the file name.
       - name: summary
         label: Summary
         widget: text
@@ -101,6 +111,9 @@ collections:
       - name: body
         label: Body
         widget: markdown
+        # `table` is off by default in Sveltia; the site styles tables, so
+        # it is listed here.
+        editor_components: [code-block, image, table]
         hint: >-
           Start sections at "Heading 2". Images and tables are fine here. To
           give a table a title, write a paragraph starting "Table 1." directly
@@ -115,6 +128,7 @@ collections:
     create: true
     extension: md
     format: frontmatter
+    # Named after the event's Date field, as CONTENT-GUIDE.md Task 5 asks.
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     filter: { field: title, pattern: "^(?!Replace with )" }
     summary: "{{title}}"
@@ -123,6 +137,7 @@ collections:
       - name: title
         label: Event name
         widget: string
+        hint: Shown as the row's heading on the timeline.
       - name: date
         label: Date
         widget: datetime
@@ -141,13 +156,17 @@ collections:
         label: Details
         widget: markdown
         # The row's own title is not a heading, so a heading in the body
-        # would have nothing to nest under; the toolbar leaves them out.
+        # would have nothing to nest under. The toolbar leaves headings out,
+        # the "#" typing shortcut is off, and raw Markdown mode is off, so
+        # the editor cannot produce one.
         buttons: [bold, italic, link, bulleted-list, numbered-list]
         editor_components: []
+        use_markdown_shortcuts: false
+        modes: [rich_text]
         hint: >-
           Shown when a visitor opens the row: attendance, partners, outcomes.
-          Do not use headings here; use a bold label on its own line with a
-          list beneath it instead.
+          Headings are not available here; use a bold label on its own line
+          with a list beneath it instead.
 
   - name: research
     label: Research entries
@@ -168,6 +187,7 @@ collections:
       - name: title
         label: Title
         widget: string
+        hint: The paper or project's title. Also sets the file name.
       - name: date
         label: Date
         widget: datetime
@@ -197,6 +217,7 @@ collections:
       - name: body
         label: Methods, results, and references
         widget: markdown
+        editor_components: [code-block, image, table]
         hint: >-
           Start sections at "Heading 2". Tables scroll on small screens; a
           paragraph starting "Table 1." directly above a table becomes its
@@ -219,6 +240,7 @@ collections:
       - name: title
         label: Product name
         widget: string
+        hint: Also sets the file name.
       - name: kind
         label: Kind
         widget: select
@@ -248,6 +270,7 @@ collections:
       - name: body
         label: Specifications and details
         widget: markdown
+        editor_components: [code-block, image, table]
         hint: Start sections at "Heading 2".
 
   - name: roles
@@ -267,6 +290,7 @@ collections:
       - name: title
         label: Role title
         widget: string
+        hint: As it should appear in the listing and the application form.
       - name: category
         label: Category
         widget: string
@@ -296,6 +320,9 @@ collections:
       - name: body
         label: Responsibilities and qualifications
         widget: markdown
+        hint: >-
+          A short introduction, then a bold "Responsibilities" label with a
+          list, and a bold "Qualifications" label with a list.
 
   - name: board
     label: Board members
@@ -317,6 +344,7 @@ collections:
       - name: name
         label: Full name
         widget: string
+        hint: As it should appear on the card. Also sets the file name.
       - name: role
         label: Title
         widget: string
@@ -343,4 +371,6 @@ collections:
         widget: markdown
         buttons: [bold, italic, link]
         editor_components: []
+        use_markdown_shortcuts: false
+        modes: [rich_text]
         hint: One paragraph.

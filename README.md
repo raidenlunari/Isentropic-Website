@@ -142,24 +142,43 @@ is about how it is wired up.
   not something the editor should depend on. Each editor creates their
   own fine-grained token scoped to this one repository with Contents
   read/write permission; GitHub's own access controls decide who can
-  publish. The token is kept in that person's browser only.
-- **The editor's code is served from this site, not a CDN.**
-  `@sveltia/cms` is a pinned dependency, and
-  `scripts/sync-admin-vendor.mjs` copies its `dist/` build into
-  `public/admin/vendor/` (gitignored) before every build and dev run,
-  via the `prebuild` and `predev` scripts. An admin page is the one place
-  a third-party script would be worth attacking, so the version that
-  ships is always the one reviewed in `package-lock.json`. Upgrading the
-  editor is `npm install @sveltia/cms@<version> --save-exact`. Three
-  things the editor still fetches from elsewhere, on its own: its UI
+  publish. The token is kept in that person's browser only, in
+  `localStorage` for the whole `isentropic.tech` origin, which has two
+  consequences worth knowing: any script that runs on any page of the
+  site could read it, so no third-party script (analytics, embeds)
+  should be added to the public pages without weighing that; and on a
+  shared machine an editor should sign out. The token allows any commit
+  to any branch of the repository, and `main` has no branch protection,
+  so a leaked token can change the site's code as well as its content;
+  a branch ruleset on `main` is the repository-side control if a review
+  gate is ever wanted.
+- **The editor's application is served from this site, not a CDN.**
+  `@sveltia/cms` is a pinned dependency, and the `build` and `dev`
+  scripts first run `scripts/sync-admin-vendor.mjs`, which copies its
+  `dist/` build into `public/admin/vendor/` (gitignored). The version of
+  the application that ships is therefore the one reviewed in
+  `package-lock.json`; upgrading it is
+  `npm install @sveltia/cms@<version> --save-exact`. This is not a
+  complete self-hosting guarantee, and the limits are these. Up to the
+  sign-in screen, the editor reaches three places on its own: its UI
   fonts from jsDelivr, a single read of unpkg to learn whether a newer
-  version exists (it shows a notice; nothing is downloaded), and
-  GitHub's public status feed, to warn editors during a GitHub incident.
-  All are passive reads, and the editor works with them blocked. The
-  e2e test allows exactly those three and fails on any other off-site
-  request. The vendored bundle is also excluded from the TypeScript
-  program in `tsconfig.json`; without that, `astro check` tries to parse
-  5 MB of minified JavaScript and runs out of memory.
+  version exists (with a self-hosted bundle this only logs a console
+  warning, so watch the package's releases), and GitHub's public status
+  feed, to warn editors during a GitHub incident. All three are passive
+  reads, and the editor works with them blocked. After sign-in, some
+  features lazily `import()` helper libraries from unpkg at the versions
+  pinned inside the bundle: an EXIF reader and image codecs when an
+  image is uploaded, an SVG optimizer, a PDF renderer for thumbnails, a
+  code highlighter for fenced code blocks, and a few others; and if one
+  of its own self-hosted chunks fails to load it falls back to the same
+  release on unpkg. So unpkg is a trusted code source for the admin page
+  (and only for it). `tests/e2e/admin.spec.ts` checks that nothing but
+  the three boot-time reads leaves the site before sign-in and that the
+  self-hosted bundle and every chunk are actually served, so a broken
+  copy cannot be papered over by that fallback. The vendored bundle is
+  excluded from the TypeScript program in `tsconfig.json`; without that,
+  `astro check` tries to parse 2.6 MB of minified JavaScript and runs
+  out of memory.
 - **The configuration mirrors the content schemas.** Each collection in
   `public/admin/config.yml` names the same folder and the same fields as
   its schema in `src/content.config.ts`, and
@@ -173,7 +192,7 @@ is about how it is wired up.
   pages it renders, while `public/admin/index.html` is served as-is.
   `tests/e2e/admin.spec.ts` checks all of that, and that the editor
   actually boots from the self-hosted bundle with the committed
-  configuration.
+  configuration and offers only the token sign-in.
 
 The page-level sweeps (single `h1`, axe, overflow) do not run against
 `/admin/`: it is a third-party application painting its own UI.
@@ -236,8 +255,9 @@ scripts/
 public/          # Static files served as-is (board headshots, research
                   # figures, favicon)
   admin/         # The admin editor: index.html, config.yml, and the
-                  # gitignored vendor/ copy of Sveltia CMS (see "Admin
-                  # editor" above)
+                  # gitignored vendor/ copy of Sveltia CMS, written by
+                  # scripts/sync-admin-vendor.mjs at the start of every
+                  # build and dev run (see "Admin editor" above)
   __forms.html   # Netlify's form-detection stub — every form and every
                   # field name, kept in step with the real forms (see
                   # "Form submissions" above)

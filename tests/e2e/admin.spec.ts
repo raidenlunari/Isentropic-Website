@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 // The admin editor at /admin/ is served as a static file from public/, so
 // none of the page-level sweeps (single h1, axe, overflow) apply to it: it
@@ -28,16 +31,16 @@ test("the editor boots from the self-hosted bundle and offers token sign-in", as
   // No OAuth sign-in button: auth_methods is [token], so an OAuth service
   // is never contacted.
   await expect(page.getByRole("button", { name: /^sign in with github$/i })).toHaveCount(0);
-  // The application itself is served from this origin. Sveltia still
-  // reaches three places on its own: its UI fonts from jsDelivr, a one-off
-  // probe of unpkg for a newer version, and GitHub's public status feed so
-  // it can warn editors during a GitHub incident. All three are passive
-  // reads (a font file cannot run code; the other two are JSON the editor
-  // only displays), and the editor boots without them, as this run in a
-  // sandbox with no outbound access shows. Anything else off-site, above
-  // all a script or stylesheet, would mean the editor had started loading
-  // code from a CDN after all, which is what self-hosting is meant to
-  // rule out.
+  // What this proves is bounded: from page load to the sign-in screen, the
+  // application came from this origin and the only off-site requests were
+  // three passive reads Sveltia makes on its own (its UI fonts from
+  // jsDelivr, a one-off probe of unpkg for a newer version, and GitHub's
+  // public status feed). The editor boots without them, as this run in a
+  // sandbox with no outbound access shows. After sign-in, which no test
+  // can do without a token, some features lazily import helper libraries
+  // from unpkg; README.md ("Admin editor") lists them. A fourth off-site
+  // request before sign-in, above all a script or stylesheet, would mean
+  // the boot path had started loading code from a CDN.
   const allowed = (r: { url: string; type: string }) =>
     (r.type === "font" && r.url.startsWith("https://cdn.jsdelivr.net/fontsource/")) ||
     r.url === "https://unpkg.com/@sveltia/cms/package.json" ||
@@ -49,6 +52,28 @@ test("the editor's bundle and configuration are served from this site", async ({
   const script = await request.get("/admin/vendor/sveltia-cms.js");
   expect(script.status()).toBe(200);
   expect(script.headers()["content-type"]).toContain("javascript");
+  // The bundle loads its chunks lazily after sign-in, and if a
+  // self-hosted chunk is missing it silently falls back to the same
+  // release on unpkg, so a vendor-copy regression would never surface in
+  // the boot test above. Every file the sync script copied must be served;
+  // the list is read from disk because chunk names carry content hashes
+  // that change with each release.
+  const vendor = fileURLToPath(new URL("../../public/admin/vendor", import.meta.url));
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith(".js")) files.push(path.relative(vendor, full));
+    }
+  };
+  walk(vendor);
+  expect(files.some((f) => f.startsWith("chunks/"))).toBe(true);
+  for (const file of files) {
+    const res = await request.get(`/admin/vendor/${file.split(path.sep).join("/")}`);
+    expect(res.status(), file).toBe(200);
+    expect(res.headers()["content-type"]).toContain("javascript");
+  }
   const config = await request.get("/admin/config.yml");
   expect(config.status()).toBe(200);
   expect(await config.text()).toContain("auth_methods: [token]");

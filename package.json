@@ -6,10 +6,8 @@
     "node": ">=20.3.0"
   },
   "scripts": {
-    "predev": "node scripts/sync-admin-vendor.mjs",
-    "dev": "astro dev",
-    "prebuild": "node scripts/sync-admin-vendor.mjs",
-    "build": "astro build",
+    "dev": "node scripts/sync-admin-vendor.mjs && astro dev",
+    "build": "node scripts/sync-admin-vendor.mjs && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check",

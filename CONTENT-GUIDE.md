@@ -29,54 +29,99 @@ write access to the repository.
 ### Getting a token (once)
 
 The editor signs you in with a **personal access token**, a long code
-that stands in for your GitHub password for this one purpose. Make one
-like this:
+that stands in for your GitHub password for this one purpose. Before you
+can make one, your GitHub account must already have write access to the
+website's repository, `raidenlunari/Isentropic-Website`: a token can
+only carry access its owner already has. If you are not yet a
+collaborator on that repository, ask a developer to add you first.
 
-1. Sign in to GitHub and open **Settings → Developer settings →
-   Personal access tokens → Fine-grained tokens**, then click
-   **Generate new token**.
-2. Give it a name you will recognize later, such as "Isentropic website
-   editor", and an expiry. A year is the longest GitHub allows; put a
-   reminder in your calendar, because the editor simply stops working
-   when the token expires and a new one is a two-minute job.
-3. Under **Repository access**, choose **Only select repositories** and
-   pick the website repository.
-4. Under **Permissions → Repository permissions**, set **Contents** to
-   **Read and write**. (GitHub adds **Metadata: Read** by itself.)
-   Nothing else is needed.
-5. Click **Generate token** and copy it. GitHub shows it only once.
+Which kind of token you can make depends on whose repository it is.
+The repository belongs to a personal GitHub account, and GitHub's
+**fine-grained** tokens can only reach repositories owned by the token's
+own account or by an organization it belongs to. So:
 
-Treat the token like a password: it lets anyone who has it change the
-website. If you think it has leaked, delete it on the same GitHub page
-and make a new one.
+- **If you are signed in as the account that owns the repository**, make
+  a fine-grained token: **Settings → Developer settings → Personal
+  access tokens → Fine-grained tokens → Generate new token**. Under
+  **Repository access** choose **Only select repositories** and pick
+  `Isentropic-Website`; under **Permissions → Repository permissions**
+  set **Contents** to **Read and write** (GitHub adds **Metadata: Read**
+  by itself). Nothing else is needed.
+- **If you are a collaborator**, make a classic token instead:
+  **Settings → Developer settings → Personal access tokens → Tokens
+  (classic) → Generate new token (classic)**, and tick the **repo**
+  scope. (If the repository is ever moved into a GitHub organization,
+  members can use fine-grained tokens too.)
+
+In either case, give the token a name you will recognize later, such as
+"Isentropic website editor", and an expiry. A year is a sensible choice;
+put a reminder in your calendar, because the editor simply stops working
+when the token expires and a new one is a two-minute job. Click
+**Generate token** and copy it: GitHub shows it only once.
+
+Treat the token like a password. It lets anyone who has it change
+anything in the website's repository, its code as well as its content,
+and changes go live automatically. If you think it has leaked:
+
+1. Delete the token on the same GitHub page and make a new one.
+2. Tell a developer, so they can check the repository's recent commits.
 
 ### Signing in and saving
 
 1. Open `https://isentropic.tech/admin/` and click **Sign In Using
-   Access Token**, then paste your token. Your browser remembers it, so
-   you only do this once per browser.
-2. Choose a kind of entry in the left-hand list and click **Create** to
-   start a new one, or click an existing entry to change it.
-3. Fill in the fields. Each one has a note beneath it saying what it is
-   for; they are the same fields the tasks below describe.
-4. Click **Save**. The change is committed to GitHub straight away.
+   Access Token**, then paste your token. (The sign-in box also has a
+   link that opens GitHub's fine-grained token page with the name and
+   permission already filled in; that shortcut only works for the
+   account that owns the repository, and you still choose the repository
+   and expiry.) Your browser remembers the token, so you only do this
+   once per browser; if you use a private window or clear your browser
+   data, you will be asked for it again, so keep it somewhere safe.
+2. Choose a kind of entry in the left-hand list and click **New** to
+   start one (on a phone it is an icon-only button at the top of the
+   list), or click an existing entry to change it.
+3. Fill in the fields. Each has a short note beneath it saying what it is
+   for. They are the same fields the tasks below describe, under
+   friendlier names; the table after this list maps one to the other.
+4. Click **Publish**. That is the editor's word for save: it commits the
+   change to GitHub straight away, and the live site rebuilds within a
+   few minutes.
 
-For a blog post, leave **Draft** switched on while you are still writing
-(the post stays hidden from the site) and switch it off when the post is
-ready. Only blog posts have a draft switch; every other kind of entry
-goes live on the next rebuild as soon as it is saved, so check it before
-saving.
+For a blog post, leave the **Draft** switch on while you are still
+writing (the post stays hidden from the site) and switch it off when the
+post is ready. **Publish** saves the file either way; only the Draft
+switch decides whether the post is visible. Only blog posts have a draft
+switch: every other kind of entry goes live on the next rebuild as soon
+as it is published, so check it before clicking Publish. If the editor
+ever says "Draft backup restored", that is just your unsaved typing
+being brought back in this browser; it has nothing to do with the Draft
+switch, and nothing has been saved to the site.
 
-Images: for a board member's headshot, use the **Headshot** field, which
-uploads the file to the right folder for you. Inside a post's text, the
-toolbar's image button uploads to `public/images/uploads/`. Give every
-image a description in the box provided; it is what screen readers read
-aloud.
+| In the tasks below | In the editor |
+| --- | --- |
+| `title` | Title, Event name, Product name, or Role title |
+| `summary` | Summary |
+| `tier` (`major`, `progress`, `standard`) | Card style: "Major", "Progress update", or "Standard" |
+| `topics` (`community`, `research`, `product`) | Also show on: Community page, Research page, Products page |
+| `draft` | Draft |
+| `name`, `role`, `photo`, `alt` (board) | Full name, Title, Headshot, Photo description |
+| `authors`, `abstract`, `synopsis`, `manuscriptAvailable` | Authors, Abstract, Synopsis, Manuscript available on request |
+| `kind`, `status`, `links` | Kind, Status, Related links |
+| `category`, `location`, `commitment`, `open`, `order` | Category, Location, Time commitment, Open to applicants, Order |
+| the text below the frontmatter | Body, Details, Bio, or the long field at the end of the form |
 
-If the editor shows an error instead of the sign-in button, or a save
-fails, the fallback is always available: every procedure below works
-directly on GitHub, and a developer can see what went wrong in the
-browser's console.
+Images: for a board member's headshot, use the **Headshot** field, and
+describe the person in **Photo description**. Inside the text of a blog
+post, product, or role, the toolbar's image button uploads to
+`public/images/uploads/`; inside a research entry it uploads to
+`public/images/research/`. The upload dialog has an **Alt Text** box:
+fill it in, because it is what screen readers read aloud. The editor
+renames uploaded files to lowercase with hyphens for you, so "Jane
+Doe.JPG" is saved as `jane-doe.jpg`.
+
+If the editor shows an error instead of the sign-in button, or
+publishing fails, the fallback is always available: every procedure
+below works directly on GitHub, and a developer can see what went wrong
+in the browser's console.
 
 ## How the site is organized
 

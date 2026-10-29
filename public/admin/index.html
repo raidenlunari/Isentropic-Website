@@ -11,10 +11,11 @@
       change goes through GitHub and needs the editor's own repository
       token, so the page is inert to anyone without one.
 
-      The editor is Sveltia CMS, served from this site's own origin. The
-      script below is copied out of node_modules by
-      scripts/sync-admin-vendor.mjs before each build; see README.md,
-      "Admin editor".
+      The editor is Sveltia CMS. Its application is served from this site's
+      own origin: the script below is copied out of node_modules by
+      scripts/sync-admin-vendor.mjs at the start of each build. Some of its
+      optional features load helper libraries from unpkg.com on demand; see
+      README.md, "Admin editor", for exactly what reaches other hosts.
     -->
     <meta name="robots" content="noindex, nofollow" />
     <title>Isentropic Robotics admin</title>
