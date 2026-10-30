@@ -1,8 +1,8 @@
 ---
-name: "Moon Liu"
-role: "Cofounder and CEO"
-photo: "/images/board/moon-liu.svg"
-alt: "Placeholder headshot for Moon Liu"
+name: Moon Liu
+role: Cofounder and CEO
+photo: /images/board/img_6954.jpeg
+alt: Placeholder headshot for Moon Liu
 order: 1
 ---
 
