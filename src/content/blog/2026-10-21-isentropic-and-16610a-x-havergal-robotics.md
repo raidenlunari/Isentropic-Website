@@ -5,7 +5,7 @@ summary: Isentropic Robotics and 16610A, Snacky Cakes, worked to give a robotics
 tier: major
 topics:
   - community
-draft: true
+draft: false
 ---
 
 On October 20th, Isentropic Robotics collaborated with Team 16610A, Snacky Cakes, to deliver a talk to the robotics team at Havergal College (Team 82000), an all-girls private school in the Toronto Metropolitan Area. 
