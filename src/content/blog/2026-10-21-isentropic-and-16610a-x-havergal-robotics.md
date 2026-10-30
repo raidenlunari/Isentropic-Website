@@ -20,7 +20,9 @@ We developed a curriculum encompassing all aspects of the VEX V5 competition, fr
 
 ![](/images/uploads/20261029-233051.png "Presentation 3")
 
-The team also provided students with a live demonstration of the current robot and explained its use and strategic elements in the context of the 2026-2027 VEX V5 game, Override. ![](/images/uploads/20261029-233103.png)
+The team also provided students with a live demonstration of the current robot and explained its use and strategic elements in the context of the 2026-2027 VEX V5 game, Override. 
+
+![](/images/uploads/20261029-233103.png)
 
 We look forward to continuing a lasting partnership with HC Robotics this season and continuing our mission of uplifting the VEX Robotics community in Ontario!
 
