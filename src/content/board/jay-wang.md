@@ -1,5 +1,5 @@
 ---
-name: Jay Wangg
+name: Jay Wang
 role: Cofounder and COO
 photo: /images/board/img_6836.jpg
 alt: Placeholder headshot for Jay Wang
