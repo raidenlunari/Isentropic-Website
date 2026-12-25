@@ -72,15 +72,17 @@ const posts = withYearMarkers(
     font-weight: 400;
   }
 
-  /* Fixed-width tracks rather than a four-column split: with two board
-     members, `repeat(4, 1fr)` would leave half the row empty, and
-     `auto-fill, 1fr` would stretch two cards (and their 400px headshots)
-     across the full 1120px column. Each card takes one 260px track, the
-     row fills from the left, and a third or fourth member simply takes
-     the next track. */
+  /* `auto-fill` (not `auto-fit`) keeps empty tracks, so with two members
+     the cards stay one track wide and the row fills from the left rather
+     than stretching two cards across the whole column. The track maximum
+     must be `1fr`, not a fixed width: a definite maximum is what the
+     browser counts columns by, and four 260px tracks do not fit the
+     1072px content width, which left the fourth member alone on a second
+     row. Counting by the 220px minimum gives four columns of about 256px
+     at desktop width. */
   .board-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 260px));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 16px;
     margin: 0 0 48px;
     padding: 0;

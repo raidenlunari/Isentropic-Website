@@ -1,14 +1,17 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { entries as contentEntries, isTrue } from "./content";
+import { entries as contentEntries, isTrue, publishedPosts } from "./content";
 
 const openRoleCount = () =>
   contentEntries("roles").filter((role) => isTrue(role, "open")).length;
 
+// Every published post is swept, not a fixed pair: posts now arrive
+// through the admin editor as well as by hand, and an editor-authored post
+// is exactly the one no developer has looked at before it is live.
 const ROUTES = [
   "/", "/community", "/parts", "/research", "/products", "/contribute",
-  "/thanks", "/blog/2026-10-02-state-estimation-paper",
-  "/blog/2026-07-17-east-bay-robotics-camp-report",
+  "/thanks",
+  ...publishedPosts().map((post) => `/blog/${post.slug}/`),
 ];
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"];

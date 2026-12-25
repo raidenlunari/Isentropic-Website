@@ -2,7 +2,7 @@
 name: Moon Liu
 role: Cofounder and CEO
 photo: /images/board/img_6954.jpeg
-alt: Placeholder headshot for Moon Liu
+alt: Headshot of Moon Liu
 order: 1
 ---
 

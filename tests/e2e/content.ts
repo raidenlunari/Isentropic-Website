@@ -70,14 +70,41 @@ export function isTrue(entry: ContentEntry, name: string): boolean {
   return field(entry, name) === "true";
 }
 
-/** A frontmatter list written inline, for example `topics: [a, b]`. */
+/**
+ * A frontmatter list, in either of the two forms YAML allows and this
+ * repository actually contains: inline, `topics: [a, b]`, as the templates
+ * and hand-written files use, or a block sequence,
+ *
+ *     topics:
+ *       - a
+ *       - b
+ *
+ * as the admin editor writes. The helper once read only the inline form,
+ * so the first editor-authored post carrying a topic appeared on its topic
+ * page while the test believed it carried none, and the suite went red on
+ * a correct post.
+ */
 export function list(entry: ContentEntry, name: string): string[] {
   const raw = field(entry, name);
   if (raw === null) return [];
-  return raw
-    .replace(/^\[|\]$/g, "")
-    .split(",")
-    .map((item) => item.trim().replace(/^["']|["']$/g, ""))
+  const unquote = (item: string) => item.trim().replace(/^["']|["']$/g, "");
+  if (raw !== "") {
+    return raw
+      .replace(/^\[|\]$/g, "")
+      .split(",")
+      .map(unquote)
+      .filter((item) => item.length > 0);
+  }
+  // Block form: the key's own line is empty and the items follow, each on
+  // an indented line starting with "-", until the next unindented line.
+  const block = new RegExp(`^${name}:[ \\t]*\\n((?:[ \\t]+-[^\\n]*\\n?)+)`, "m").exec(
+    `${entry.frontmatter}\n`,
+  );
+  if (!block) return [];
+  return block[1]
+    .split("\n")
+    .map((line) => line.replace(/^[ \t]+-[ \t]*/, ""))
+    .map(unquote)
     .filter((item) => item.length > 0);
 }
 

@@ -2,7 +2,7 @@
 name: Jay Wang
 role: Cofounder and COO
 photo: /images/board/img_6836.jpg
-alt: Placeholder headshot for Jay Wang
+alt: Headshot of Jay Wang
 order: 2
 ---
 
