@@ -43,7 +43,7 @@ test("the editor boots from the self-hosted bundle and offers token sign-in", as
   // the boot path had started loading code from a CDN.
   const allowed = (r: { url: string; type: string }) =>
     (r.type === "font" && r.url.startsWith("https://cdn.jsdelivr.net/fontsource/")) ||
-    r.url === "https://unpkg.com/@sveltia/cms/package.json" ||
+    /^https:\/\/unpkg\.com\/@sveltia\/cms(@[^/]+)?\/package\.json$/.test(r.url) ||
     r.url === "https://www.githubstatus.com/api/v2/status.json";
   expect(offSite.filter((r) => !allowed(r))).toEqual([]);
 });
