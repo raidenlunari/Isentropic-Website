@@ -70,15 +70,28 @@ export function isTrue(entry: ContentEntry, name: string): boolean {
   return field(entry, name) === "true";
 }
 
-/** A frontmatter list written inline, for example `topics: [a, b]`. */
+/** A frontmatter list written inline or as indented YAML items. */
 export function list(entry: ContentEntry, name: string): string[] {
-  const raw = field(entry, name);
-  if (raw === null) return [];
-  return raw
-    .replace(/^\[|\]$/g, "")
-    .split(",")
-    .map((item) => item.trim().replace(/^["']|["']$/g, ""))
-    .filter((item) => item.length > 0);
+  const lines = entry.frontmatter.split(/\r?\n/);
+  const index = lines.findIndex((line) => new RegExp(`^${name}:[ \\t]*`).test(line));
+  if (index === -1) return [];
+
+  const raw = lines[index].replace(new RegExp(`^${name}:[ \\t]*`), "").trim();
+  const parse = (value: string) =>
+    value
+      .replace(/^\[|\]$/g, "")
+      .split(",")
+      .map((item) => item.trim().replace(/^["']|["']$/g, ""))
+      .filter((item) => item.length > 0);
+  if (raw.length > 0) return parse(raw);
+
+  const values: string[] = [];
+  for (const line of lines.slice(index + 1)) {
+    if (!/^\s/.test(line)) break;
+    const item = /^\s*-\s*(.*?)\s*$/.exec(line);
+    if (item) values.push(item[1]);
+  }
+  return values.flatMap(parse);
 }
 
 /** Blog entries without `draft: true` - the posts that reach the site. */
