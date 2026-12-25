@@ -1,7 +1,7 @@
 ---
 title: Isentropic and 16610A x Havergal Robotics
 date: 2026-10-21
-summary: Isentropic Robotics and 16610A, Snacky Cakes, worked to give a robotics talk at Havergal College. We presented a comprehensive VEX Robotics curriculum and demonstrations of 16610A's Override robot, preparing attendees for a successful season this year.
+summary: Isentropic Robotics and 16610A, Snacky Cakes, worked to give a robotics talk at Havergal College. We presented a comprehensive VEX Robotics curriculum and demonstrations of 16610A's Override robot, preparing attendees for a successful season this year..
 tier: major
 topics:
   - community
