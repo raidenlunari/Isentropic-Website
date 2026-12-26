@@ -1,7 +1,7 @@
 ---
 title: Outreach At Havergal
 date: 2026-10-20
-location: Havergal College, Ontario, Canada
+location: Havergal College, Ontario
 summary: Members of 16610A Snacky Cakes visited Havergal College, a leading all girls private school in Toronto, Ontario, on October 20 to collaborate with the Havergal Robotics Team.
 ---
 
