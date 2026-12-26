@@ -2,7 +2,7 @@
 name: Stuart Li
 role: Vice President
 photo: /images/board/img_4230-1.jpg
-alt: '.'
+alt: ..
 order: 4
 ---
 
