@@ -1,7 +1,7 @@
 ---
 name: Stuart Li
 role: Vice President
-photo: /images/board/img_4230-1.jpg
+photo: /images/board/screenshot-2026-12-25-at-7-14-38-pm.png
 alt: ..
 order: 3
 ---
