@@ -72,15 +72,11 @@ const posts = withYearMarkers(
     font-weight: 400;
   }
 
-  /* Fixed-width tracks rather than a four-column split: with two board
-     members, `repeat(4, 1fr)` would leave half the row empty, and
-     `auto-fill, 1fr` would stretch two cards (and their 400px headshots)
-     across the full 1120px column. Each card takes one 260px track, the
-     row fills from the left, and a third or fourth member simply takes
-     the next track. */
+  /* Fixed-width tracks keep cards compact while allowing four to fit in
+     the 1072px content area of the 1120px page container. */
   .board-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 260px));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 256px));
     gap: 16px;
     margin: 0 0 48px;
     padding: 0;
