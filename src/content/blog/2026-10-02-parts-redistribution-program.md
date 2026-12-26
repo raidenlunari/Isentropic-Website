@@ -1,10 +1,11 @@
 ---
-title: "Parts Redistribution Program: how it works"
+title: 'Parts Redistribution Program: how it works'
 date: 2026-10-02
-summary: "Isentropic Parts Distribution collects unused, legacy, and retired VEX parts from established teams and redistributes them to schools, underfunded programs, and community robotics groups. The donation and grant request forms are on the Parts Redistribution page."
+summary: Isentropic Parts Distribution collects unused, legacy, and retired VEX parts from established teams and redistributes them to schools, underfunded programs, and community robotics groups. The donation and grant request forms are on the Parts Redistribution page.
 tier: progress
-topics: [community]
-draft: false
+topics:
+  - community
+draft: true
 ---
 
 Isentropic Robotics' Parts Redistribution Program, Isentropic Parts Distribution (IPD), collects unused, legacy, and retired VEX robotics parts from established teams and redistributes them to schools, underfunded programs, and community robotics groups. Its aim is to eliminate resource barriers in STEM education.
