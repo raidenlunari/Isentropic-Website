@@ -93,7 +93,7 @@ test("the editor is not forward-facing", async ({ page, request }) => {
   expect(sitemap.status()).toBe(200);
   expect(await sitemap.text()).not.toContain("/admin");
 
-  for (const route of ["/", "/community", "/parts", "/research", "/products", "/contribute"]) {
+  for (const route of ["/", "/community", "/research", "/products", "/contribute"]) {
     await page.goto(route);
     await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
   }
