@@ -1,7 +1,7 @@
 ---
 name: Owen Fong
 role: Vice President
-photo: /images/board/odot.webp
+photo: /images/board/owenn.webp
 alt: '.'
 order: 2
 ---
