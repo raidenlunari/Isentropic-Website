@@ -8,8 +8,6 @@ export const site = {
   formNames: {
     manuscript: "manuscript-request",
     application: "application",
-    partsDonation: "parts-donation",
-    partsRequest: "parts-request",
   },
 } as const;
 

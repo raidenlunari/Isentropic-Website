@@ -3,8 +3,8 @@ interface Props {
   label: string;
   name: string;
   // Namespace for every id this field generates. REQUIRED, and required on
-  // purpose: field names are not unique across a page. /parts renders two
-  // forms that both have an `email`, and /research renders one manuscript
+  // purpose: field names are not unique across a page. /research renders
+  // one manuscript
   // form per entry with the manuscript available.
   // Deriving ids from the field name alone made two controls share
   // id="field-email", which silently moved one form's <label for> onto the

@@ -213,8 +213,7 @@ if the domain ever changes.
 
 ### Form submissions
 
-The site's four forms (parts donations and parts grant requests on
-`/parts`, manuscript requests on `/research`, and volunteer applications
+The site's two forms (manuscript requests on `/research` and volunteer applications
 on `/contribute`) are Netlify Forms — plain HTML forms with a
 `data-netlify="true"` attribute, requiring no backend code or database
 here. Submissions are collected under the **Forms** section of the
@@ -227,7 +226,7 @@ the Contribute page directs them to the contact address in
 Netlify registers a form and its fields by parsing deployed HTML at build
 time. Because the manuscript-request form is rendered once per research
 entry, no single page is guaranteed to contain every field, so
-`public/__forms.html` declares all four forms with every field name as a
+`public/__forms.html` declares all rendered forms with every field name as a
 stub that is never linked from the site. **A field name that exists on a
 real form but not in that stub is silently dropped from real
 submissions** — the site still builds and nothing looks wrong locally. If
@@ -243,7 +242,7 @@ src/
   content/       # Markdown content collections (blog, board, events,
                   # research, products, roles) — see CONTENT-GUIDE.md
   content.config.ts  # Zod schemas for every collection above
-  pages/         # Astro routes (/, /community, /parts, /research,
+  pages/         # Astro routes (/, /community, /research,
                   # /products, /contribute, /thanks, /blog/<slug>)
 scripts/
   sync-admin-vendor.mjs  # Copies the editor build into public/admin/vendor

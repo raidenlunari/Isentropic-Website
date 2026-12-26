@@ -470,9 +470,8 @@ changed once.
 
 ## Task 10: Where form submissions arrive
 
-The site has four forms: parts donations and parts grant requests (on
-the Parts Redistribution page), manuscript requests (on the Research
-page), and volunteer applications (on the Contribute page). All
+The site has two forms: manuscript requests (on the Research page) and
+volunteer applications (on the Contribute page). All
 submissions are collected by Netlify (the service that hosts the site)
 and are not stored in the repository at all — there is no file to check.
 
@@ -538,8 +537,7 @@ toolbar. Here is what is available:
 - **Code:** wrap a short piece of code or a technical term in single
   backticks, like `` `this` ``. For a longer block of code, put three
   backticks on their own line before and after it.
-- **Links:** write `[the text people click](the web address)` — for
-  example, `[the Parts Redistribution page](/parts)`.
+- **Links:** write `[the text people click](the web address)`.
 - **Quotes:** start a line with `>` to set it apart as a quotation.
 
 If you are ever unsure how something will look, save your change with

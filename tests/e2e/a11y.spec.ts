@@ -6,7 +6,7 @@ const openRoleCount = () =>
   contentEntries("roles").filter((role) => isTrue(role, "open")).length;
 
 const ROUTES = [
-  "/", "/community", "/parts", "/research", "/products", "/contribute",
+  "/", "/community", "/research", "/products", "/contribute",
   "/thanks", "/blog/2026-10-02-state-estimation-paper",
   "/blog/2026-07-17-east-bay-robotics-camp-report",
 ];
